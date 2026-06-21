@@ -1,20 +1,40 @@
 package com.laura.habit_tracker.entity;
 
-import java.time.LocalDateTime;
+import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "habits")
 public class Habit {
-  private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private  Long id;
+
   private String name;
   private String description;
   private int target;
+  @Column(name = "created_at")
   private LocalDateTime createdAt;
 
-  public Habit(Long id, String name, String description, int target, LocalDateTime createdAt) {
-    this.id = id;
+  @OneToMany(
+      mappedBy = "habit",
+      cascade = CascadeType.ALL,
+      orphanRemoval = true,
+      fetch = FetchType.LAZY
+  )
+  private List<Record> records = new ArrayList<>();
+
+  public Habit() {
+  }
+
+  public Habit(String name, String description, int target) {
     this.name = name;
     this.description = description;
     this.target = target;
-    this.createdAt = createdAt;
+    this.createdAt = LocalDateTime.now();
   }
 
   public Long getId() {

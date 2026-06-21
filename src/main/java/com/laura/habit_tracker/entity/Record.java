@@ -1,24 +1,36 @@
 package com.laura.habit_tracker.entity;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
 
+@Entity
+@Table(name="records")
 public class Record {
+
+  @Id
+  @GeneratedValue (strategy = GenerationType.IDENTITY)
   private Long id;
-  private Long habitId;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "habit_id")
+  private Habit habit;
   private LocalDate date;
 
-  public Record(Long id, Long habitId, LocalDate date) {
-    this.id = id;
-    this.habitId = habitId;
-    this.date = date;
+  public Record() {
+  }
+
+  public Record(Habit habit) {
+    this.habit = habit;
+    this.date = LocalDate.now();
   }
 
   public Long getId() {
     return id;
   }
 
-  public Long getHabitId() {
-    return habitId;
+  public Habit getHabit() {
+    return habit;
   }
 
   public LocalDate getDate() {

@@ -4,62 +4,56 @@ import com.laura.habit_tracker.dto.HabitRequest;
 import com.laura.habit_tracker.dto.HabitResponse;
 import com.laura.habit_tracker.entity.Habit;
 import com.laura.habit_tracker.exception.HabitNotFoundException;
+import com.laura.habit_tracker.repository.HabitRepository;
 import org.springframework.stereotype.Service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class HabitService {
   private static final Logger log = LoggerFactory.getLogger(HabitService.class);
-  private final Map<Long, Habit> habitRepository = new HashMap<>();
-  private long nextId = 1L;
+  private final HabitRepository habitRepository;
+
+  public HabitService(HabitRepository habitRepository) {
+    this.habitRepository = habitRepository;
+  }
 
   public HabitResponse create (HabitRequest habitRequest) {
     log.info("Creating habit");
-    Habit habit = new Habit(nextId, habitRequest.getName(), habitRequest.getDescription(),
-        habitRequest.getTarget(), LocalDateTime.now());
-    habitRepository.put(nextId, habit);
-    HabitResponse habitResponse = toResponse(habit);
-    nextId++;
-    return habitResponse;
+    Habit habit = new Habit(habitRequest.getName(), habitRequest.getDescription(),
+        habitRequest.getTarget());
+    Habit savedHabit = habitRepository.save(habit);
+    return toResponse(savedHabit);
   }
   public List<HabitResponse> findAll() {
     log.info("Getting all habits");
-    List<HabitResponse> habitResponseList = habitRepository.values().stream()
-        .map(this::toResponse).toList();
+    List<HabitResponse> habitResponseList = habitRepository.findAll().stream().map(this::toResponse).toList();
     return habitResponseList;
   }
   public HabitResponse findById(Long id) {
     log.info("Getting habit by ID {}",id);
-    Habit habit = habitRepository.get(id);
-    if(habit==null) throw new HabitNotFoundException("Habit with id " + id + " not found");
-    HabitResponse habitResponse = toResponse(habit);
-    return habitResponse;
+    Habit habit = habitRepository.findById(id).orElseThrow(()-> new HabitNotFoundException("Habit with id " + id + " not found"));
+    return toResponse(habit);
   }
   public HabitResponse update(Long id, HabitRequest habitRequest) { //обновление
     log.info("Updating habit by ID {}",id);
-    Habit updatedHabit = habitRepository.get(id);
-    if(updatedHabit==null) {
-      throw new HabitNotFoundException("Habit with id " + id + " not found");
-    }
+    Habit updatedHabit = habitRepository.findById(id).orElseThrow(()->new HabitNotFoundException("Habit with id " + id + " not found"));
     updatedHabit.setName(habitRequest.getName());
     updatedHabit.setDescription(habitRequest.getDescription());
     updatedHabit.setTarget(habitRequest.getTarget());
-    return toResponse(updatedHabit);
+    Habit savedHabit = habitRepository.save(updatedHabit);
+    return toResponse(savedHabit);
   }
   public void delete(Long id) {
     log.info("Deleting habit by ID {}", id);
-    Habit habit = habitRepository.get(id);
-    if(habit==null) {
-      throw new HabitNotFoundException("Habit with id " + id + " not found");
-    }
-    habitRepository.remove(id);
+    Habit habit = habitRepository.findById(id).orElseThrow(()->new HabitNotFoundException("Habit with id " + id + " not found"));
+    habitRepository.delete(habit);
+  }
+  public Habit getEntityById(Long id) {
+    return habitRepository.findById(id).orElseThrow(()-> new HabitNotFoundException("Habit with id " + id + " not found"));
   }
 
   private HabitResponse toResponse(Habit habit) {
