@@ -13,11 +13,22 @@ public class Habit {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private  Long id;
 
+  @Column(nullable = false)
   private String name;
   private String description;
+
+  @Column(nullable = false)
   private int target;
-  @Column(name = "created_at")
+
+  @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;
+
+  @PrePersist
+  public void prePersist() {
+    if (this.createdAt == null) {
+      this.createdAt = LocalDateTime.now();
+    }
+  }
 
   @OneToMany(
       mappedBy = "habit",
@@ -27,7 +38,7 @@ public class Habit {
   )
   private List<Record> records = new ArrayList<>();
 
-  public Habit() {
+  protected Habit() {
   }
 
   public Habit(String name, String description, int target) {
@@ -35,6 +46,13 @@ public class Habit {
     this.description = description;
     this.target = target;
     this.createdAt = LocalDateTime.now();
+  }
+
+  public Habit(String name, String description, int target, LocalDateTime createdAt) {
+    this.name = name;
+    this.description = description;
+    this.target = target;
+    this.createdAt = createdAt;
   }
 
   public Long getId() {

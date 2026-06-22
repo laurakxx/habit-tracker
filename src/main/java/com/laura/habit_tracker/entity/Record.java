@@ -13,16 +13,30 @@ public class Record {
   private Long id;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "habit_id")
+  @JoinColumn(name = "habit_id", nullable = false)
   private Habit habit;
+
+  @Column(nullable = false)
   private LocalDate date;
 
-  public Record() {
+  @PrePersist
+  public void prePersist() {
+    if (this.date == null) {
+      this.date = LocalDate.now();
+    }
+  }
+
+  protected Record() {
   }
 
   public Record(Habit habit) {
     this.habit = habit;
     this.date = LocalDate.now();
+  }
+
+  public Record(Habit habit, LocalDate date) {
+    this.habit = habit;
+    this.date = date;
   }
 
   public Long getId() {

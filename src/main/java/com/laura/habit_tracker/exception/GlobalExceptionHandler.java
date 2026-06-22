@@ -12,6 +12,10 @@ public class GlobalExceptionHandler {
   public ResponseEntity<String> habitNotFound(HabitNotFoundException e) {
     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
   }
+  @ExceptionHandler(RecordAlreadyExistsException.class)
+  public ResponseEntity<String> recordAlreadyExists(RecordAlreadyExistsException e){
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+  }
 
 }
 

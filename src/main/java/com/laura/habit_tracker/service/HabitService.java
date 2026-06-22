@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -20,40 +21,45 @@ public class HabitService {
   public HabitService(HabitRepository habitRepository) {
     this.habitRepository = habitRepository;
   }
-
+  @Transactional
   public HabitResponse create (HabitRequest habitRequest) {
     log.info("Creating habit");
-    Habit habit = new Habit(habitRequest.getName(), habitRequest.getDescription(),
-        habitRequest.getTarget());
+    Habit habit = new Habit(habitRequest.getName(), habitRequest.getDescription(), habitRequest.getTarget());
     Habit savedHabit = habitRepository.save(habit);
     return toResponse(savedHabit);
   }
+  @Transactional(readOnly = true)
   public List<HabitResponse> findAll() {
     log.info("Getting all habits");
     List<HabitResponse> habitResponseList = habitRepository.findAll().stream().map(this::toResponse).toList();
     return habitResponseList;
+
   }
+  @Transactional(readOnly = true)
   public HabitResponse findById(Long id) {
     log.info("Getting habit by ID {}",id);
-    Habit habit = habitRepository.findById(id).orElseThrow(()-> new HabitNotFoundException("Habit with id " + id + " not found"));
+    Habit habit = getHabitById(id);
     return toResponse(habit);
   }
+  @Transactional
   public HabitResponse update(Long id, HabitRequest habitRequest) { //обновление
     log.info("Updating habit by ID {}",id);
-    Habit updatedHabit = habitRepository.findById(id).orElseThrow(()->new HabitNotFoundException("Habit with id " + id + " not found"));
+    Habit updatedHabit = getHabitById(id);
     updatedHabit.setName(habitRequest.getName());
     updatedHabit.setDescription(habitRequest.getDescription());
     updatedHabit.setTarget(habitRequest.getTarget());
     Habit savedHabit = habitRepository.save(updatedHabit);
     return toResponse(savedHabit);
   }
+  @Transactional
   public void delete(Long id) {
     log.info("Deleting habit by ID {}", id);
-    Habit habit = habitRepository.findById(id).orElseThrow(()->new HabitNotFoundException("Habit with id " + id + " not found"));
+    Habit habit = getHabitById(id);
     habitRepository.delete(habit);
   }
+  @Transactional(readOnly = true)
   public Habit getEntityById(Long id) {
-    return habitRepository.findById(id).orElseThrow(()-> new HabitNotFoundException("Habit with id " + id + " not found"));
+    return getHabitById(id);
   }
 
   private HabitResponse toResponse(Habit habit) {
@@ -61,6 +67,9 @@ public class HabitService {
     habit.getTarget(), habit.getCreatedAt());
     return habitResponse;
   }
-
+  private Habit getHabitById(Long id) {
+    Habit habit = habitRepository.findById(id).orElseThrow(()->new HabitNotFoundException(id));
+    return habit;
+  }
 
 }
