@@ -16,6 +16,13 @@ public class GlobalExceptionHandler {
   public ResponseEntity<String> recordAlreadyExists(RecordAlreadyExistsException e){
     return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
   }
-
+  @ExceptionHandler(AuthenticationFailedException.class)
+  public ResponseEntity<String> authenticationFailed(AuthenticationFailedException e) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+  }
+  @ExceptionHandler(UserAlreadyExistsException.class)
+  public ResponseEntity<String> userAlreadyExists(UserAlreadyExistsException e) {
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+  }
 }
 

@@ -3,6 +3,7 @@ package com.laura.habit_tracker.service;
 import com.laura.habit_tracker.dto.StatsResponse;
 import com.laura.habit_tracker.entity.Habit;
 import com.laura.habit_tracker.entity.Record;
+import com.laura.habit_tracker.entity.User;
 import com.laura.habit_tracker.repository.HabitRepository;
 import com.laura.habit_tracker.repository.RecordRepository;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,8 @@ public class StatsServiceTest {
     private StatsService statsService;
     @Test
     void currentStreakShouldCountSequentialDays() {
-      Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30));
+      User user = new User("petya", "petya@gmail.com", "123456");
+      Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30, user));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(2)));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(1)));
       recordRepository.save(new Record(habit, LocalDate.now()));
@@ -36,7 +38,8 @@ public class StatsServiceTest {
     }
     @Test
     void shouldBreakStreakByMissingDay() {
-      Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30));
+      User user = new User("petya", "petya@gmail.com", "123456");
+      Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30, user));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(3)));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(2)));
       recordRepository.save(new Record(habit, LocalDate.now()));
@@ -45,7 +48,8 @@ public class StatsServiceTest {
     }
     @Test
     void shouldReturnCorrectlyBestStreak() {
-      Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30));
+      User user = new User("petya", "petya@gmail.com", "123456");
+      Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30, user));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(10)));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(9)));
       recordRepository.save(new Record(habit, LocalDate.now().minusDays(8)));
@@ -58,9 +62,10 @@ public class StatsServiceTest {
     }
   @Test
   void shouldReturnCorrectlyCompletionRate() {
+    User user = new User("petya", "petya@gmail.com", "123456");
     LocalDate startDate = LocalDate.now().minusDays(3);
     LocalDateTime createdAt = startDate.atStartOfDay();
-    Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30, createdAt));
+    Habit habit = habitRepository.save(new Habit("Water", "Drink 2L", 30, createdAt, user));
     recordRepository.save(new Record(habit, startDate));
     recordRepository.save(new Record(habit, LocalDate.now().minusDays(2)));
     recordRepository.save(new Record(habit, LocalDate.now()));

@@ -22,13 +22,16 @@ public class Habit {
 
   @Column(name = "created_at", nullable = false)
   private LocalDateTime createdAt;
-
   @PrePersist
   public void prePersist() {
     if (this.createdAt == null) {
       this.createdAt = LocalDateTime.now();
     }
   }
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "user_id")
+  private User user;
 
   @OneToMany(
       mappedBy = "habit",
@@ -41,18 +44,20 @@ public class Habit {
   protected Habit() {
   }
 
-  public Habit(String name, String description, int target) {
+  public Habit(String name, String description, int target, User user) {
     this.name = name;
     this.description = description;
     this.target = target;
     this.createdAt = LocalDateTime.now();
+    this.user = user;
   }
 
-  public Habit(String name, String description, int target, LocalDateTime createdAt) {
+  public Habit(String name, String description, int target, LocalDateTime createdAt, User user) {
     this.name = name;
     this.description = description;
     this.target = target;
     this.createdAt = createdAt;
+    this.user = user;
   }
 
   public Long getId() {
@@ -85,5 +90,13 @@ public class Habit {
 
   public void setTarget(int target) {
     this.target = target;
+  }
+
+  public User getUser() {
+    return user;
+  }
+
+  public void setUser(User user) {
+    this.user = user;
   }
 }

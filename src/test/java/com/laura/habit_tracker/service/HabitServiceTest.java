@@ -29,12 +29,12 @@ public class HabitServiceTest {
     HabitRequest request = new HabitRequest("Water", "Drink 2L", 30);
     HabitResponse createdResponse = habitService.create(request);
 
-    HabitResponse findResponse = habitService.findById(createdResponse.id());
+    HabitResponse findResponse = habitService.findUserHabitById(createdResponse.id());
     assertEquals(createdResponse.id(), findResponse.id());
     assertEquals("Water", findResponse.name());
   }
   @Test
   void shouldThrowExceptionWhenHabitNotFound() {
-    assertThrows(HabitNotFoundException.class, ()-> habitService.findById(9999L));
+    assertThrows(HabitNotFoundException.class, ()-> habitService.findUserHabitById(9999L));
   }
 }

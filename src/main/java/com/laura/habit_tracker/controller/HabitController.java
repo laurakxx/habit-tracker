@@ -29,13 +29,13 @@ public class HabitController {
   }
   @GetMapping //Получить все привычки
   public ResponseEntity<List<HabitResponse>> findAll() {
-    List<HabitResponse> habitResponseList = habitService.findAll();
+    List<HabitResponse> habitResponseList = habitService.findAllUserHabits();
     return ResponseEntity.ok(habitResponseList); //200
   }
   @GetMapping("/{id}") //Получить привычку по ID
   public ResponseEntity<HabitResponse> findById(@PathVariable Long id) {
     //@PathVariable Берёт значение из пути URL (id).
-    HabitResponse habitResponse = habitService.findById(id);
+    HabitResponse habitResponse = habitService.findUserHabitById(id);
     return ResponseEntity.ok(habitResponse); //200
   }
   @PutMapping("/{id}") //Обновить привычку
