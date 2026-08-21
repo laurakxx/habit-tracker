@@ -10,21 +10,24 @@ import com.laura.habit_tracker.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
-)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AuthIntegrationTest {
 
-  @Autowired
+  private final String rawPassword = "123456";
+
   private TestRestTemplate restTemplate;
+
+  @LocalServerPort
+  private int port;
 
   @Autowired
   private UserRepository userRepository;
@@ -40,16 +43,19 @@ class AuthIntegrationTest {
 
   @BeforeEach
   void clearDatabase() {
+    restTemplate = new TestRestTemplate();
+
     recordRepository.deleteAll();
     habitRepository.deleteAll();
     userRepository.deleteAll();
   }
-  private final String rawPassword = "123456";
 
   @Test
   void registrationShouldSavePasswordAsHash() {
     registerUser();
+
     String encodedPassword = userRepository.findByEmail("petya@mail.ru").orElseThrow().getPassword();
+
     assertNotEquals(rawPassword, encodedPassword);
     assertTrue(passwordEncoder.matches(rawPassword, encodedPassword));
   }
@@ -59,44 +65,55 @@ class AuthIntegrationTest {
     registerUser();
 
     LoginRequest loginRequest = new LoginRequest("petya@mail.ru", rawPassword);
+
     ResponseEntity<LoginResponse> loginResponse = restTemplate.postForEntity(
-        "/api/auth/login",
-        loginRequest,
-        LoginResponse.class
-    );
+            url("/api/auth/login"),
+            loginRequest,
+            LoginResponse.class);
+
     assertEquals(HttpStatus.OK, loginResponse.getStatusCode());
+    assertNotNull(loginResponse.getBody());
     assertNotNull(loginResponse.getBody().token());
   }
 
   @Test
   void loginWithWrongPasswordShouldReturn401() {
     registerUser();
+
     LoginRequest loginRequest = new LoginRequest("petya@mail.ru", "wrongPassword");
-    ResponseEntity<String> response =restTemplate.postForEntity(
-        "/api/auth/login",
-        loginRequest,
-        String.class
-    );
+
+    ResponseEntity<String> response = restTemplate.postForEntity(
+            url("/api/auth/login"),
+            loginRequest,
+            String.class);
+
     assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
   }
 
   @Test
   void habitsWithoutTokenShouldReturn401() {
-    registerUser();
-    LoginRequest loginRequest = new LoginRequest("petya@mail.ru", rawPassword);
-    ResponseEntity<String> loginResponse = restTemplate.postForEntity(
-        "/api/auth",
-        loginRequest,
-        String.class
-    );
-    assertEquals(HttpStatus.UNAUTHORIZED, loginResponse.getStatusCode());
+    ResponseEntity<String> response = restTemplate.getForEntity(
+            url("/api/habits"),
+            String.class);
+
+    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
   }
+
   private void registerUser() {
-    RegisterRequest request = new RegisterRequest("petya", "petya@mail.ru", rawPassword);
+    RegisterRequest request = new RegisterRequest(
+            "petya",
+            "petya@mail.ru",
+            rawPassword);
+
     ResponseEntity<RegisterResponse> response = restTemplate.postForEntity(
-        "/api/auth/register",
-        request,
-        RegisterResponse.class
-    );
+            url("/api/auth/register"),
+            request,
+            RegisterResponse.class);
+
+    assertEquals(HttpStatus.CREATED, response.getStatusCode());
+  }
+
+  private String url(String path) {
+    return "http://localhost:" + port + path;
   }
 }

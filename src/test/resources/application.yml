@@ -12,3 +12,7 @@ spring:
 
   liquibase:
     enabled: false
+
+jwt:
+  secret: VGhpcy1pcy1hLXRlc3Qtc2VjcmV0LWtleS10aGF0LWlzLWxvbmctZW5vdWdo
+  expiration: 86400000

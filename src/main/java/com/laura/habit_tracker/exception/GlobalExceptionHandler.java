@@ -10,19 +10,19 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(HabitNotFoundException.class) //Метод, который обрабатывает конкретный тип ошибки.
   public ResponseEntity<String> habitNotFound(HabitNotFoundException e) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage()); //404
   }
   @ExceptionHandler(RecordAlreadyExistsException.class)
   public ResponseEntity<String> recordAlreadyExists(RecordAlreadyExistsException e){
-    return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage()); //409
   }
   @ExceptionHandler(AuthenticationFailedException.class)
   public ResponseEntity<String> authenticationFailed(AuthenticationFailedException e) {
-    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage()); //401
   }
   @ExceptionHandler(UserAlreadyExistsException.class)
   public ResponseEntity<String> userAlreadyExists(UserAlreadyExistsException e) {
-    return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage()); //409
   }
 }
 

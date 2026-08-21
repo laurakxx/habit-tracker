@@ -2,6 +2,8 @@ package com.laura.habit_tracker.controller;
 
 import com.laura.habit_tracker.dto.RecordResponse;
 import com.laura.habit_tracker.service.RecordService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,12 +23,40 @@ public class RecordController {
     this.recordService = recordService;
   }
 
+
+  @Operation(
+      summary = "Создание записи"
+  )
+  @ApiResponse(
+      responseCode = "201",
+      description = "Запись успешно создана"
+  )
+  @ApiResponse(
+      responseCode = "409",
+      description = "Эта привычка уже была выполнена сегодня"
+  )
+  @ApiResponse(
+      responseCode = "404",
+      description = "Эта привычка не найдена"
+  )
   @PostMapping("/{habitId}/records")
   public ResponseEntity<RecordResponse> createRecord(@PathVariable Long habitId) {
     RecordResponse recordResponse = recordService.createRecord(habitId);
     return ResponseEntity.status(HttpStatus.CREATED).body(recordResponse);
   }
 
+
+  @Operation(
+      summary = "Получить все записи привычки"
+  )
+  @ApiResponse(
+      responseCode = "200",
+      description = "Записи привычки получены"
+  )
+  @ApiResponse(
+      responseCode = "404",
+      description = "Эта привычка не найдена"
+  )
   @GetMapping("/{habitId}/records")
   public ResponseEntity<List<RecordResponse>> getAllByHabitId(@PathVariable Long habitId) {
     List<RecordResponse> recordResponseList = recordService.getAllByHabitId(habitId);
