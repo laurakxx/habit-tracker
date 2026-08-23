@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController //Bean, который принимает HTTP-запросы и возвращает данные.
-@RequestMapping("/api/habits") //Общий путь для контроллера или метода.
+@RestController
+@RequestMapping("/api/habits")
 public class HabitController {
 
   private final HabitService habitService;
@@ -33,10 +33,9 @@ public class HabitController {
       responseCode = "400",
       description = "Некорректные данные запроса"
   )
-  @PostMapping //Создать привычку
+  @PostMapping
   public ResponseEntity<HabitResponse> create(@Valid @RequestBody HabitRequest request) {
-    //@Valid проверка полей (@NotNull)
-    //@RequestBody Берёт JSON из тела запроса и превращает его в Java-объект
+
     HabitResponse createdResponse = habitService.create(request);
     return ResponseEntity.status(HttpStatus.CREATED).body(createdResponse); //201
   }
@@ -50,7 +49,7 @@ public class HabitController {
       responseCode = "200",
       description = "Привычки получены"
   )
-  @GetMapping //Получить все привычки
+  @GetMapping
   public ResponseEntity<List<HabitResponse>> findAll() {
     List<HabitResponse> habitResponseList = habitService.findAllUserHabits();
     return ResponseEntity.ok(habitResponseList); //200
@@ -68,7 +67,7 @@ public class HabitController {
       responseCode = "404",
       description = "Привычка не найдена"
   )
-  @GetMapping("/{id}") //Получить привычку по ID
+  @GetMapping("/{id}")
   public ResponseEntity<HabitResponse> findById(@PathVariable Long id) {
     //@PathVariable Берёт значение из пути URL (id).
     HabitResponse habitResponse = habitService.findUserHabitById(id);
@@ -91,7 +90,7 @@ public class HabitController {
       responseCode = "400",
       description = "Некорректные данные запроса"
   )
-  @PutMapping("/{id}") //Обновить привычку
+  @PutMapping("/{id}")
   public ResponseEntity<HabitResponse> update(@PathVariable Long id, @Valid @RequestBody HabitRequest request) {
     HabitResponse habitResponse = habitService.update(id, request);
     return ResponseEntity.ok(habitResponse); //200
@@ -109,7 +108,7 @@ public class HabitController {
       responseCode = "404",
       description = "Привычка не найдена"
   )
-  @DeleteMapping("/{id}") //Удалить привычку
+  @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
     habitService.delete(id);
     return ResponseEntity.noContent().build(); //204

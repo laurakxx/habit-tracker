@@ -5,7 +5,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/habit_tracker
     username: postgres
-    password: 123456
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -16,5 +16,6 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
 
 jwt:
-  secret: ${JWT_SECRET:VGhpcy1pcy1hLWxvY2FsLWRldi1rZXktdGhhdC1pcy1sb25nLWVub3VnaA==}
+  secret: ${JWT_SECRET}
   expiration: 86400000
+

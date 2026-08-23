@@ -18,7 +18,6 @@ public class JwtService {
 
   @Value("${jwt.expiration}")
   private long expirationMs;
-  //Создаёт JWT для пользователя.
   public String generateToken(String email) {
     return Jwts.builder()
         .subject(email)
@@ -30,7 +29,6 @@ public class JwtService {
         .compact();
   }
 
-  //Извлекает email из поля subject токена.
   public String extractEmail(String token) {
     return extractClaim(token, Claims::getSubject);
   }
@@ -42,14 +40,12 @@ public class JwtService {
         && !isTokenExpired(token);
   }
 
-  //Проверяет, истёк ли срок действия токена.
   private boolean isTokenExpired(String token) {
     Date expiration = extractClaim(token, Claims::getExpiration);
 
     return expiration.before(new Date());
   }
 
-  //Извлекает нужное поле из payload JWT.
   private <T> T extractClaim(
       String token,
       Function<Claims, T> claimsResolver
@@ -63,7 +59,6 @@ public class JwtService {
     return claimsResolver.apply(claims);
   }
 
-  //Преобразует строку SECRET_KEY в криптографический ключ.
   private SecretKey getSigningKey() {
     byte[] keyBytes = Decoders.BASE64.decode(secretKey);
 

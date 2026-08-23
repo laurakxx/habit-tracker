@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-make-habit-user-not-null
+      author: laura
+      changes:
+        - sql:
+            sql: >
+              DELETE FROM records
+              WHERE habit_id IN (
+                SELECT id
+                FROM habits
+                WHERE user_id IS NULL
+              )
+
+        - sql:
+            sql: DELETE FROM habits WHERE user_id IS NULL
+
+        - addNotNullConstraint:
+            tableName: habits
+            columnName: user_id
+            columnDataType: BIGINT

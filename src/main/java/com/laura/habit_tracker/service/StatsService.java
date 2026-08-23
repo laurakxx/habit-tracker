@@ -5,9 +5,7 @@ import com.laura.habit_tracker.entity.Habit;
 import com.laura.habit_tracker.entity.Record;
 import com.laura.habit_tracker.repository.HabitRepository;
 import com.laura.habit_tracker.repository.RecordRepository;
-import com.laura.habit_tracker.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +20,7 @@ public class StatsService {
   private final HabitRepository habitRepository;
   private final RecordRepository recordRepository;
   private final HabitService habitService;
-  private final UserRepository userRepository;
+  private final CurrentUserService currentUserService;
 
   @Transactional(readOnly = true)
   public StatsResponse.HabitStats habitStats(Long habitId){
@@ -82,7 +80,7 @@ public class StatsService {
   @Transactional(readOnly = true)
   public StatsResponse.DailyStats dayStats() {
     LocalDate currentDay = LocalDate.now();
-    Long currentUserId = getCurrentUserId();
+    Long currentUserId = currentUserService.getUserId();
     List<Habit> habits = habitRepository.findAllByUserId(currentUserId);
     List<Record> todayRecords = recordRepository.findByDateAndHabit_UserId(currentDay, currentUserId);
     List<StatsResponse.DailyHabit> dailyStats = new ArrayList<>();
@@ -104,7 +102,7 @@ public class StatsService {
   public StatsResponse.WeekStats weekStats() {
     List<StatsResponse.WeekDayStats> week = new ArrayList<>();
     LocalDate currentDay = LocalDate.now();
-    Long currentUserId = getCurrentUserId();
+    Long currentUserId = currentUserService.getUserId();
     long completedCount;
     long totalCount = habitRepository.countByUserId(currentUserId);
     for(int i=6; i>=0; i--) {
@@ -115,9 +113,6 @@ public class StatsService {
     }
     return new StatsResponse.WeekStats(week);
   }
-  private Long getCurrentUserId() {
-    String email = SecurityContextHolder.getContext().getAuthentication().getName();
-    return userRepository.findByEmail(email).orElseThrow().getId();
-  }
+
 }
 

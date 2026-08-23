@@ -1,5 +1,6 @@
 package com.laura.habit_tracker.security;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,29 +30,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       FilterChain filterChain
   ) throws ServletException, IOException {
 
-    // 1.Получаем заголовок Authorization
     String authHeader = request.getHeader("Authorization");
 
-    // 2.Если токена нет - передаём запрос дальше
     if (authHeader == null || !authHeader.startsWith("Bearer ")) {
       filterChain.doFilter(request, response);
       return;
     }
 
-    // 3.Убираем "Bearer "
     String token = authHeader.substring(7);
 
-    // 4.Получаем username из JWT
-    String email = jwtService.extractEmail(token);
+    String email = null;
+    try {
+      email = jwtService.extractEmail(token);
+    } catch (JwtException e) {
+      response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
+      return;
+    }
 
-    // 5.Если пользователь ещё не аутентифицирован
     if (email != null &&
         SecurityContextHolder.getContext().getAuthentication() == null) {
 
       UserDetails userDetails =
           userDetailsService.loadUserByUsername(email);
 
-      // 6.Проверяем токен
       if (jwtService.isTokenValid(token, userDetails)) {
 
         UsernamePasswordAuthenticationToken authentication =
@@ -72,7 +73,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
       }
     }
 
-    // 7.Передаём запрос дальше
     filterChain.doFilter(request, response);
   }
 }

@@ -5,3 +5,5 @@ databaseChangeLog:
       file: db/changelog/changes/002-create-records-table.yaml
   - include:
       file: db/changelog/changes/003-create-users-table.yaml
+  - include:
+      file: db/changelog/changes/004-make-habit-user-not-null.yaml
