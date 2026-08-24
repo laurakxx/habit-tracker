@@ -7,6 +7,7 @@ import com.laura.habit_tracker.service.HabitService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,12 +16,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/habits")
+@RequiredArgsConstructor
 public class HabitController {
 
   private final HabitService habitService;
-  public HabitController(HabitService habitService) {
-    this.habitService = habitService;
-  }
 
   @Operation(
       summary = "Создать привычку"
